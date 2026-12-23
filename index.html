@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Project ETERNAL FRIEND mobile voice prototype">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>ETERNAL FRIEND</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--panel2:#1b2940;--text:#eef4ff;--muted:#9fb0c8;--accent:#8bdbbc;--line:#293950}
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(160deg,#101a2c,#09111e 65%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;min-height:100dvh}
+    .app{max-width:760px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+    header{display:flex;align-items:center;gap:12px;padding:18px 4px 14px;border-bottom:1px solid var(--line)}
+    .avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#a4e8d1,#657fe2);color:#101827;font-size:22px;font-weight:800}
+    h1{font-size:17px;letter-spacing:.08em;margin:0}
+    .sub{font-size:12px;color:var(--muted);margin-top:3px}
+    .status{margin-left:auto;font-size:11px;color:var(--accent);border:1px solid #376653;padding:5px 8px;border-radius:20px}
+    #chat{flex:1;overflow:auto;padding:18px 2px 14px;display:flex;flex-direction:column;gap:12px}
+    .msg{max-width:90%;padding:12px 14px;border-radius:18px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+    .friend{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:5px}
+    .you{align-self:flex-end;background:#245c55;border:1px solid #36796e;border-bottom-right-radius:5px}
+    .who{font-size:11px;color:var(--muted);margin-bottom:4px}
+    .tools{display:flex;gap:8px;flex-wrap:wrap;padding:6px 0 10px}
+    button,select{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 12px;border-radius:13px;font-size:13px}
+    button:active{transform:scale(.98)}
+    button:disabled{opacity:.5}
+    .composer{display:flex;gap:8px;padding:10px 0 calc(12px + env(safe-area-inset-bottom));position:sticky;bottom:0;background:linear-gradient(180deg,transparent,var(--bg) 20%)}
+    input{min-width:0;flex:1;border:1px solid var(--line);background:#111d30;color:var(--text);border-radius:16px;padding:13px 14px;font:inherit;font-size:15px;outline:none}
+    input:focus{border-color:var(--accent)}
+    .send{background:var(--accent);color:#10221d;border:0;font-weight:700;padding:0 17px}
+    .hint{font-size:11px;color:var(--muted);padding:0 2px 8px;line-height:1.5}
+    .settings{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0}
+    .settings label{font-size:12px;color:var(--muted)}
+    .modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;padding:14px}
+    .sheet{width:min(100%,720px);max-height:80dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+    .sheet h2{font-size:17px;margin:0 0 12px}
+    .sheet-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    #modalBody{font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+    @media(min-width:700px){.app{padding-left:24px;padding-right:24px}header{padding-top:24px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="avatar" aria-hidden="true">E</div>
+    <div><h1>ETERNAL FRIEND</h1><div class="sub">Mobile Voice Prototype 0.2</div></div>
+    <div class="status">DEMO MODE</div>
+  </header>
+  <main id="chat" aria-live="polite"></main>
+  <div class="settings">
+    <label for="language">কথার ভাষা</label>
+    <select id="language"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select>
+    <button id="autoVoiceBtn" aria-pressed="true">🔊 কণ্ঠ: চালু</button>
+  </div>
+  <div class="tools">
+    <button id="micBtn">🎙️ কথা বলো</button>
+    <button id="stopBtn">⏹ থামাও</button>
+    <button id="memoryBtn">স্মৃতি</button>
+    <button id="exportBtn">ব্যাকআপ</button>
+  </div>
+  <div class="hint" id="hint">মাইক্রোফোনে চাপ দিয়ে কথা বলো। উত্তর এলে কণ্ঠে শোনাবে। এটি এখনো Demo Mode, পূর্ণ AI নয়।<br>স্মৃতিতে রাখতে লিখো: <b>/remember তোমার তথ্য</b></div>
+  <form class="composer" id="form">
+    <input id="message" autocomplete="off" placeholder="এখানে লিখে কথা বলো…" aria-label="বার্তা">
+    <button class="send" type="submit">পাঠাও</button>
+  </form>
+</div>
+<div class="modal" id="modal">
+  <div class="sheet">
+    <h2>সংরক্ষিত স্মৃতি</h2>
+    <div id="modalBody"></div>
+    <div class="sheet-actions"><button id="closeModal">বন্ধ করো</button><button id="clearMemory">সব স্মৃতি মুছো</button></div>
+  </div>
+</div>
+<script src="app.js"></script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
